@@ -10,6 +10,9 @@ import (
 // CommitType represents valid conventional commit types
 type CommitType string
 
+// Supported CommitType values following the Conventional Commits specification.
+// Use these constants when constructing a CommitMessage programmatically to
+// avoid typos and ensure only valid types are used.
 const (
 	TypeFeat     CommitType = "feat"
 	TypeFix      CommitType = "fix"
@@ -54,20 +57,33 @@ var (
 
 // CommitMessage represents a parsed commit message
 type CommitMessage struct {
-	Type          CommitType
-	Scope         string
-	Subject       string
-	Body          string
-	Footer        string
+	// Type is the conventional commit type (e.g. feat, fix, docs).
+	Type CommitType
+	// Scope is the optional component or area the commit affects, e.g. "api" or "auth".
+	Scope string
+	// Subject is the short imperative description of the change.
+	Subject string
+	// Body contains the optional detailed explanation of the change, separated
+	// from the subject by a blank line.
+	Body string
+	// Footer contains optional metadata tokens such as "BREAKING CHANGE:",
+	// "Fixes:", or "Closes:".
+	Footer string
+	// BreakingChange indicates that this commit introduces a breaking API change,
+	// either via a "!" in the subject or a "BREAKING CHANGE:" footer token.
 	BreakingChange bool
 }
 
 // ValidationError represents a commit message validation error
 type ValidationError struct {
-	Field   string
+	// Field is the name of the commit field that failed validation (e.g. "type", "subject").
+	Field string
+	// Message describes why the field value is invalid.
 	Message string
 }
 
+// Error implements the error interface and returns a human-readable description
+// of the validation failure in the form "field: message".
 func (e *ValidationError) Error() string {
 	return fmt.Sprintf("%s: %s", e.Field, e.Message)
 }
