@@ -7,7 +7,7 @@ import (
 	"unicode"
 )
 
-// CommitType represents valid conventional commit types
+// CommitType represents valid conventional commit types.
 type CommitType string
 
 // Supported CommitType values following the Conventional Commits specification.
@@ -28,14 +28,14 @@ const (
 )
 
 const (
-	// MaxSubjectLength is the maximum length for a commit subject line
+	// MaxSubjectLength is the maximum length for a commit subject line.
 	MaxSubjectLength = 72
-	// MaxBodyLineLength is the maximum length for body lines
+	// MaxBodyLineLength is the maximum length for body lines.
 	MaxBodyLineLength = 100
 )
 
 var (
-	// validTypes contains all valid commit types
+	// validTypes contains all valid commit types.
 	validTypes = map[string]CommitType{
 		"feat":     TypeFeat,
 		"fix":      TypeFix,
@@ -55,7 +55,7 @@ var (
 	commitPattern = regexp.MustCompile(`^([a-z]+)(\(([^)]+)\))?!?: (.+)$`)
 )
 
-// CommitMessage represents a parsed commit message
+// CommitMessage represents a parsed commit message.
 type CommitMessage struct {
 	// Type is the conventional commit type (e.g. feat, fix, docs).
 	Type CommitType
@@ -74,7 +74,7 @@ type CommitMessage struct {
 	BreakingChange bool
 }
 
-// ValidationError represents a commit message validation error
+// ValidationError represents a commit message validation error.
 type ValidationError struct {
 	// Field is the name of the commit field that failed validation (e.g. "type", "subject").
 	Field string
@@ -88,7 +88,7 @@ func (e *ValidationError) Error() string {
 	return fmt.Sprintf("%s: %s", e.Field, e.Message)
 }
 
-// Parse parses a commit message string into a CommitMessage struct
+// Parse parses a commit message string into a CommitMessage struct.
 func Parse(message string) (*CommitMessage, error) {
 	lines := strings.Split(message, "\n")
 	if len(lines) == 0 || strings.TrimSpace(lines[0]) == "" {
@@ -142,12 +142,13 @@ func Parse(message string) (*CommitMessage, error) {
 			}
 		}
 
-		if footerStart > bodyStart {
+		switch {
+		case footerStart > bodyStart:
 			body = strings.Join(lines[bodyStart:footerStart], "\n")
 			footer = strings.Join(lines[footerStart:], "\n")
-		} else if footerStart == bodyStart {
+		case footerStart == bodyStart:
 			footer = strings.Join(lines[footerStart:], "\n")
-		} else if bodyStart < len(lines) {
+		case bodyStart < len(lines):
 			body = strings.Join(lines[bodyStart:], "\n")
 		}
 
@@ -170,7 +171,7 @@ func Parse(message string) (*CommitMessage, error) {
 }
 
 // Normalize takes a commit message and returns a normalized version
-// following conventional commits format
+// following conventional commits format.
 func Normalize(message string) (string, error) {
 	cm, err := Parse(message)
 	if err != nil {
@@ -180,7 +181,7 @@ func Normalize(message string) (string, error) {
 	return cm.Format(), nil
 }
 
-// Format formats the CommitMessage into a conventional commit string
+// Format formats the CommitMessage into a conventional commit string.
 func (cm *CommitMessage) Format() string {
 	var parts []string
 
@@ -203,7 +204,7 @@ func (cm *CommitMessage) Format() string {
 	return strings.Join(parts, "\n")
 }
 
-// Validate validates the commit message against conventional commits rules
+// Validate validates the commit message against conventional commits rules.
 func (cm *CommitMessage) Validate() error {
 	// Validate type
 	if _, valid := validTypes[string(cm.Type)]; !valid {
@@ -246,7 +247,7 @@ func (cm *CommitMessage) Validate() error {
 	return nil
 }
 
-// formatSubject formats the subject line with type and optional scope
+// formatSubject formats the subject line with type and optional scope.
 func formatSubject(commitType CommitType, scope, subject string) string {
 	if scope != "" {
 		return fmt.Sprintf("%s(%s): %s", commitType, scope, subject)
@@ -254,7 +255,7 @@ func formatSubject(commitType CommitType, scope, subject string) string {
 	return fmt.Sprintf("%s: %s", commitType, subject)
 }
 
-// wrapText wraps text to the specified line length
+// wrapText wraps text to the specified line length.
 func wrapText(text string, maxLength int) string {
 	if text == "" {
 		return text
@@ -285,11 +286,12 @@ func wrapText(text string, maxLength int) string {
 
 		var line string
 		for _, word := range words {
-			if line == "" {
+			switch {
+			case line == "":
 				line = word
-			} else if len(line)+1+len(word) <= maxLength {
+			case len(line)+1+len(word) <= maxLength:
 				line = line + " " + word
-			} else {
+			default:
 				result = append(result, line)
 				line = word
 			}
@@ -307,7 +309,7 @@ func wrapText(text string, maxLength int) string {
 	return strings.Join(result, "\n")
 }
 
-// getValidTypesString returns a comma-separated list of valid types
+// getValidTypesString returns a comma-separated list of valid types.
 func getValidTypesString() string {
 	types := make([]string, 0, len(validTypes))
 	for t := range validTypes {
@@ -316,7 +318,7 @@ func getValidTypesString() string {
 	return strings.Join(types, ", ")
 }
 
-// IsValidType checks if a string is a valid commit type
+// IsValidType checks if a string is a valid commit type.
 func IsValidType(t string) bool {
 	_, valid := validTypes[t]
 	return valid
